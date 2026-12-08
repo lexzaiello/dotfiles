@@ -131,6 +131,7 @@ in {
     picom
     tex
     librewolf
+    ladybird
     scrot
     obs-studio
     monero-gui
