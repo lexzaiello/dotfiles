@@ -271,13 +271,6 @@ in {
     config.common.default = "*";
   };
 
-  programs.firefox.package = pkgs.wrapFirefox pkgs.firefox-unwrapped {
-    extraMakeWrapperArgs = [
-      "--set" "GTK_IM_MODULE" "simple"
-      "--unset" "XMODIFIERS"
-    ];
-  };
-
   # $ nix search wget
   environment.systemPackages = with pkgs; [
     libnotify
