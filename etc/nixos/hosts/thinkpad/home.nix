@@ -96,7 +96,6 @@ in {
     tor-browser
     kdePackages.kleopatra
     vscodium
-    picom
     tex
     (agda.withPackages (p: [
       p.standard-library

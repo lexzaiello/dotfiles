@@ -128,7 +128,6 @@ in {
     tor-browser
     kdePackages.kleopatra
     vscodium
-    picom
     tex
     librewolf
     ladybird
@@ -163,15 +162,6 @@ in {
     #   [*.org]
     #   BasedOnStyles = Microsoft
     # '';
-    ".config/picom/picom.conf".text = ''
-      backend = "glx";
-      corner-radius = 10;
-      shadow = true;
-      shadow-radius = 15;
-      blur-method = "dual_kawase";
-      blur-strength = 7;
-      vsync = true;
-    '';
     ".config/direnv/direnv.toml".text = ''
       [global]
       log_filter = "^$"
