@@ -129,6 +129,10 @@ in {
     };
 
     videoDrivers = [ "amdgpu" ];
+    deviceSection = ''
+      Option "TearFree" "true"
+      Option "DRI" "3"
+    '';
     displayManager.lightdm.enable = true;
     displayManager.sessionCommands = ''
       echo 'Emacs.useXIM: false' | ${pkgs.xorg.xrdb}/bin/xrdb -merge
@@ -292,6 +296,7 @@ in {
     pulseaudioFull
     (polybar.override { mpdSupport = true; })
     mesa
+    vulkan-loader
     libglvnd
   ];
 
