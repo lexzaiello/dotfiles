@@ -281,7 +281,7 @@ in {
     home-manager
     git
     git-lfs
-    firefox
+    firefox-esr-153
     killall
     ripgrep
     gnumake
