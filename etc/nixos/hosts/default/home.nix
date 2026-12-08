@@ -132,6 +132,7 @@ in {
     tex
     librewolf
     ladybird
+    bitwarden-desktop
     scrot
     obs-studio
     monero-gui
