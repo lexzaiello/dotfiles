@@ -130,6 +130,7 @@ in {
     vscodium
     picom
     tex
+    librewolf
     scrot
     obs-studio
     monero-gui
