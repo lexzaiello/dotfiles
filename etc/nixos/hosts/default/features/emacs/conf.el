@@ -49,7 +49,7 @@
     macros))
 
 (defun my/stop-record-macro (save-name)
-  "Stop recording a macro and name it SAVE-NAME."
+  "Stop recording a macro, strip the stopping key sequence, and name it SAVE-NAME."
   (interactive
    (let ((default-name (my/current-project-location)))
      (list (completing-read (format "Name (default %s): " default-name)
@@ -59,6 +59,14 @@
   (if (not defining-kbd-macro)
       (user-error "Not currently recording a keyboard macro")
     (kmacro-end-macro nil)
+    (let* ((trigger (this-command-keys-vector))
+           (tlen (length trigger))
+           (mlen (length last-kbd-macro)))
+      (when (and (> mlen tlen)
+                 (equal (substring last-kbd-macro (- mlen tlen)) trigger))
+        (setq last-kbd-macro (substring last-kbd-macro 0 (- mlen tlen)))
+        (when (car kmacro-ring)
+          (setcar kmacro-ring (copy-sequence last-kbd-macro)))))
     (kmacro-name-last-macro (intern save-name))
     (message "Saved macro as `%s`" save-name)))
 
@@ -70,7 +78,10 @@
        (user-error "No named keyboard macros found"))
      (list (intern (completing-read "Run macro: " macros nil t))
            current-prefix-arg)))
-  (funcall macro-sym arg))
+  (let* ((count (if arg (prefix-numeric-value arg) 1))
+         (fn (symbol-function macro-sym))
+         (keys (if (kmacro-p fn) (kmacro--keys fn) fn)))
+    (execute-kbd-macro keys count)))
 
 (setq aw-scope 'global)
 
@@ -256,7 +267,7 @@
 (my/bind-global "s-p" #'my/bluetooth-ctl)
 (bind-key* (kbd "s-c") 'project-compile)
 (my/bind-global "C-x )" #'my/stop-record-macro)
-(my/bind-global "C-x e" #'my/macro-ring)
+(bind-key* "C-x e" #'my/macro-ring)
 
 (setq compile-command "nix build -L")
 
