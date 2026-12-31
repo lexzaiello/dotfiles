@@ -48,6 +48,20 @@
          (push sym macros))))
     macros))
 
+(defun my/kmacro-annotate (cand)
+  "Return a formatted preview of CAND's keystrokes for `completing-read'."
+  (when-let* ((sym (intern-soft cand))
+              (fn (and (fboundp sym) (symbol-function sym)))
+              (keys (if (kmacro-p fn) (kmacro--keys fn) fn)))
+    (concat (propertize "  " 'display '(space :align-to 35))
+            (propertize (key-description keys) 'face 'completions-annotations))))
+
+(defun my/read-named-kmacro (prompt &optional require-match default)
+  "Prompt for a named keyboard macro with a keystroke preview."
+  (let ((completion-extra-properties
+         '(:annotation-function my/kmacro-annotate)))
+    (completing-read prompt (my/named-kmacros) nil require-match nil nil default)))
+
 (defun my/stop-record-macro (save-name)
   "Stop recording a macro, strip the stopping key sequence, and name it SAVE-NAME."
   (interactive
@@ -76,8 +90,17 @@
    (let ((macros (my/named-kmacros)))
      (unless macros
        (user-error "No named keyboard macros found"))
-     (list (intern (completing-read "Run macro: " macros nil t))
-           current-prefix-arg)))
+     (let ((completion-extra-properties
+            `(:annotation-function
+              ,(lambda (cand)
+                 (when-let* ((sym (intern-soft cand))
+                             (fn (and (fboundp sym) (symbol-function sym)))
+                             (keys (if (kmacro-p fn) (kmacro--keys fn) fn)))
+                   (concat (propertize "  " 'display '(space :align-to 35))
+                           (propertize (key-description keys)
+                                       'face 'completions-annotations)))))))
+       (list (intern (completing-read "Run macro: " macros nil t))
+             current-prefix-arg))))
   (let* ((count (if arg (prefix-numeric-value arg) 1))
          (fn (symbol-function macro-sym))
          (keys (if (kmacro-p fn) (kmacro--keys fn) fn)))
