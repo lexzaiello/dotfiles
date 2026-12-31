@@ -31,6 +31,28 @@
 
 (setq aw-scope 'global)
 
+(defun recent-bluetooth ()
+  "Fetches recent bluetooth devices from RECENTSRAW."
+  (let ((recentsraw (shell-command-to-string "cat \"${XDG_CACHE_HOME:-$HOME/.cache}/.bluetoothctl_history\" | sed 's/^[^0-9]*//'")))
+  (split-string recentsraw "\n")))
+
+(defun my/bluetooth-connect (selected)
+  "Connects to the recent bluetooth device from SELECTED."
+  (interactive
+   (list (completing-read "Device name: " (recent-bluetooth))))
+  (call-process "bluetoothctl" nil "*bluetoothctl-output*" nil "connect" selected))
+
+(defun my/bluetooth-ctl (cmd)
+  "Control bluetooth via CMD."
+  (interactive
+   (list (car (read-multiple-choice
+          "Action: "
+          '((?c "connect" "Connect to a bluetooth device from the history")
+            (?d "disconnect" "Disconnect from the current bluetooth device"))))))
+  (pcase cmd
+    (?c (call-interactively #'my/bluetooth-connect))
+    (?d (call-process "bluetoothctl" nil "*bluetoothctl-output*" nil "disconnect"))))
+
 (defun my/clean-quit-exwm ()
   "Kill all EXWM processes before quitting Emacs.  Force quit."
   (interactive)
@@ -188,6 +210,7 @@
 (my/bind-global "s-S-<f11>" #'my/scrot)
 (my/bind-global "C-c C-\\" #'set-input-method)
 (my/bind-global "C-x C-c" #'my/clean-quit-exwm)
+(my/bind-global "s-p" #'my/bluetooth-ctl)
 (bind-key* (kbd "s-c") 'compile)
 
 (setq compile-command "nix build -L")
