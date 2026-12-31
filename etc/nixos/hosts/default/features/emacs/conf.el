@@ -211,7 +211,7 @@
 (my/bind-global "C-c C-\\" #'set-input-method)
 (my/bind-global "C-x C-c" #'my/clean-quit-exwm)
 (my/bind-global "s-p" #'my/bluetooth-ctl)
-(bind-key* (kbd "s-c") 'compile)
+(bind-key* (kbd "s-c") 'project-compile)
 
 (setq compile-command "nix build -L")
 
