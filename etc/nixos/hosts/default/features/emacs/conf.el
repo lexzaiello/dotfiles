@@ -29,6 +29,49 @@
 (require 'dired-x)
 (require 'exwm-xim)
 
+(require 'kmacro)
+
+(defun my/current-project-location ()
+  "Gets a location to the current file PATH and line number LN."
+  (when-let* ((file (or (buffer-file-name) (buffer-name)))
+              (path (abbreviate-file-name file))
+              (ln (line-number-at-pos)))
+    (format "%s:%d" path ln)))
+
+(defun my/named-kmacros ()
+  "Return a list of all named keyboard macro symbols."
+  (let (macros)
+    (mapatoms
+     (lambda (sym)
+       (when (and (fboundp sym)
+                  (kmacro-p (symbol-function sym)))
+         (push sym macros))))
+    macros))
+
+(defun my/stop-record-macro (save-name)
+  "Stop recording a macro and name it SAVE-NAME."
+  (interactive
+   (let ((default-name (my/current-project-location)))
+     (list (completing-read (format "Name (default %s): " default-name)
+                            (my/named-kmacros)
+                            nil nil nil nil
+                            default-name))))
+  (if (not defining-kbd-macro)
+      (user-error "Not currently recording a keyboard macro")
+    (kmacro-end-macro nil)
+    (kmacro-name-last-macro (intern save-name))
+    (message "Saved macro as `%s`" save-name)))
+
+(defun my/macro-ring (macro-sym &optional arg)
+  "Select and execute a named keyboard macro MACRO-SYM, ARG times."
+  (interactive
+   (let ((macros (my/named-kmacros)))
+     (unless macros
+       (user-error "No named keyboard macros found"))
+     (list (intern (completing-read "Run macro: " macros nil t))
+           current-prefix-arg)))
+  (funcall macro-sym arg))
+
 (setq aw-scope 'global)
 
 (defun recent-bluetooth ()
@@ -212,6 +255,8 @@
 (my/bind-global "C-x C-c" #'my/clean-quit-exwm)
 (my/bind-global "s-p" #'my/bluetooth-ctl)
 (bind-key* (kbd "s-c") 'project-compile)
+(my/bind-global "C-x )" #'my/stop-record-macro)
+(my/bind-global "C-x e" #'my/macro-ring)
 
 (setq compile-command "nix build -L")
 
