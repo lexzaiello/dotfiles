@@ -134,6 +134,8 @@ in {
     bitwarden-desktop
     scrot
     obs-studio
+    handbrake
+    mpv
     monero-gui
     (agda.withPackages (p: [
       p.standard-library
