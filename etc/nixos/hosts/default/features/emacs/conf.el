@@ -521,6 +521,7 @@
 (global-set-key (kbd "C-c p p") #'project-switch-project)
 (global-set-key (kbd "C-c p s r") #'consult-ripgrep)
 (global-set-key (kbd "C-c p e") #'project-eshell)
+(global-set-key (kbd "C-c C-r") 'replace-string)
 
 (global-set-key (kbd "C-c p e") 'vterm)
 (global-set-key (kbd "C-c a") 'org-agenda)
